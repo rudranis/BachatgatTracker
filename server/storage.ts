@@ -10,6 +10,7 @@ const PostgresSessionStore = connectPg(session);
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
   createUser(insertUser: InsertUser): Promise<User>;
   
   createGroup(insertGroup: InsertGroup & { adminId: string }): Promise<Group>;
@@ -24,11 +25,11 @@ export interface IStorage {
   getGroupBalance(groupId: string): Promise<number>;
   getUserContributionToGroup(userId: string, groupId: string): Promise<number>;
   
-  sessionStore: session.SessionStore;
+  sessionStore: session.Store;
 }
 
 export class DatabaseStorage implements IStorage {
-  sessionStore: session.SessionStore;
+  sessionStore: session.Store;
 
   constructor() {
     this.sessionStore = new PostgresSessionStore({ 
@@ -44,6 +45,12 @@ export class DatabaseStorage implements IStorage {
 
   async getUserByEmail(email: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user || undefined;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    // Since our schema uses email as the unique identifier, we'll search by email
+    const [user] = await db.select().from(users).where(eq(users.email, username));
     return user || undefined;
   }
 

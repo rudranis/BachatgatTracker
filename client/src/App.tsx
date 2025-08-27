@@ -8,6 +8,8 @@ import { ProtectedRoute } from "@/lib/protected-route";
 import NotFound from "@/pages/not-found";
 import AuthPage from "@/pages/auth-page";
 import DashboardPage from "@/pages/dashboard-page";
+import SavingsPage from "@/pages/savings-page";
+import LoansPage from "@/pages/loans-page";
 import GroupPage from "@/pages/group-page";
 import ReportsPage from "@/pages/reports-page";
 
@@ -15,6 +17,8 @@ function Router() {
   return (
     <Switch>
       <ProtectedRoute path="/" component={DashboardPage} />
+      <ProtectedRoute path="/savings" component={SavingsPage} />
+      <ProtectedRoute path="/loans" component={LoansPage} />
       <ProtectedRoute path="/groups/:id" component={GroupPage} />
       <ProtectedRoute path="/reports" component={ReportsPage} />
       <Route path="/auth" component={AuthPage} />

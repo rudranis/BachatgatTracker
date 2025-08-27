@@ -1,0 +1,924 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Bachatgat - Community Savings Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    popover: {
+                        DEFAULT: "var(--popover)",
+                        foreground: "var(--popover-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                },
+                fontFamily: {
+                    sans: ["Inter", "system-ui", "sans-serif"],
+                }
+            },
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --background: hsl(220 15% 97%);
+            --foreground: hsl(220 15% 15%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(220 15% 15%);
+            --popover: hsl(0 0% 100%);
+            --popover-foreground: hsl(220 15% 15%);
+            --primary: hsl(210 100% 50%);
+            --primary-foreground: hsl(0 0% 100%);
+            --secondary: hsl(150 60% 45%);
+            --secondary-foreground: hsl(0 0% 100%);
+            --muted: hsl(220 15% 95%);
+            --muted-foreground: hsl(220 15% 45%);
+            --accent: hsl(45 100% 60%);
+            --accent-foreground: hsl(220 15% 15%);
+            --destructive: hsl(0 84% 60%);
+            --destructive-foreground: hsl(0 0% 100%);
+            --border: hsl(220 13% 91%);
+            --input: hsl(220 13% 91%);
+            --ring: hsl(210 100% 50%);
+            --radius: 8px;
+        }
+        
+        .dark {
+            --background: hsl(220 15% 8%);
+            --foreground: hsl(220 15% 95%);
+            --card: hsl(220 15% 12%);
+            --card-foreground: hsl(220 15% 95%);
+            --popover: hsl(220 15% 12%);
+            --popover-foreground: hsl(220 15% 95%);
+            --primary: hsl(210 100% 60%);
+            --primary-foreground: hsl(220 15% 8%);
+            --secondary: hsl(150 60% 40%);
+            --secondary-foreground: hsl(0 0% 100%);
+            --muted: hsl(220 15% 18%);
+            --muted-foreground: hsl(220 15% 65%);
+            --accent: hsl(45 100% 55%);
+            --accent-foreground: hsl(220 15% 8%);
+            --destructive: hsl(0 84% 50%);
+            --destructive-foreground: hsl(0 0% 100%);
+            --border: hsl(220 13% 20%);
+            --input: hsl(220 13% 20%);
+            --ring: hsl(210 100% 60%);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground min-h-screen">
+    <!-- @COMPONENT: App [Main application wrapper with routing] -->
+    <div id="app">
+        <!-- Login/Signup Page -->
+        <div id="auth-page" class="min-h-screen bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center p-4">
+            <!-- @COMPONENT: AuthContainer [Authentication form container] -->
+            <div class="bg-card rounded-lg shadow-xl p-8 w-full max-w-md border border-border">
+                <div class="text-center mb-8">
+                    <div class="flex items-center justify-center mb-4">
+                        <div class="bg-primary text-primary-foreground p-3 rounded-full">
+                            <i class="fas fa-piggy-bank text-2xl"></i>
+                        </div>
+                    </div>
+                    <h1 class="text-3xl font-bold text-foreground">E-Bachatgat</h1>
+                    <p class="text-muted-foreground mt-2">Community-based savings platform</p>
+                </div>
+
+                <!-- Auth Toggle Tabs -->
+                <div class="flex bg-muted rounded-lg p-1 mb-6">
+                    <button data-mock="true" class="flex-1 py-2 px-4 text-sm font-medium rounded-md bg-card text-foreground shadow-sm">
+                        Sign In
+                    </button>
+                    <button data-mock="true" class="flex-1 py-2 px-4 text-sm font-medium rounded-md text-muted-foreground hover:text-foreground">
+                        Sign Up
+                    </button>
+                </div>
+
+                <!-- @COMPONENT: LoginForm [User login form] -->
+                <form class="space-y-4" data-event="submit:handleLogin">
+                    <div>
+                        <label class="block text-sm font-medium text-foreground mb-2">Email</label>
+                        <input type="email" data-bind="email" placeholder="john@example.com" 
+                               class="w-full px-3 py-2 border border-input rounded-md bg-background text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-foreground mb-2">Password</label>
+                        <input type="password" data-bind="password" placeholder="••••••••" 
+                               class="w-full px-3 py-2 border border-input rounded-md bg-background text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:border-transparent">
+                    </div>
+                    <button type="submit" data-implementation="Should validate and authenticate user"
+                            class="w-full bg-primary text-primary-foreground py-2 px-4 rounded-md font-medium hover:bg-primary/90 focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-colors">
+                        Sign In
+                    </button>
+                </form>
+                <!-- @END_COMPONENT: LoginForm -->
+
+                <div class="mt-6 text-center">
+                    <a href="#" class="text-sm text-primary hover:text-primary/80">Forgot password?</a>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: AuthContainer -->
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="hidden min-h-screen bg-background">
+            <!-- @COMPONENT: Navbar [Main navigation component] -->
+            <nav class="bg-card border-b border-border">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex justify-between items-center h-16">
+                        <div class="flex items-center">
+                            <div class="bg-primary text-primary-foreground p-2 rounded-lg mr-3">
+                                <i class="fas fa-piggy-bank"></i>
+                            </div>
+                            <h1 class="text-xl font-bold text-foreground">E-Bachatgat</h1>
+                        </div>
+                        
+                        <div class="hidden md:flex items-center space-x-6">
+                            <a href="#" class="text-foreground hover:text-primary font-medium">Dashboard</a>
+                            <a href="#" class="text-muted-foreground hover:text-primary">Groups</a>
+                            <a href="#" class="text-muted-foreground hover:text-primary">Reports</a>
+                        </div>
+
+                        <div class="flex items-center space-x-4">
+                            <button class="bg-primary text-primary-foreground px-4 py-2 rounded-md font-medium hover:bg-primary/90">
+                                <i class="fas fa-plus mr-2"></i>New Group
+                            </button>
+                            <div class="relative">
+                                <button class="flex items-center space-x-2 text-foreground hover:text-primary">
+                                    <div class="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
+                                        <i class="fas fa-user text-sm"></i>
+                                    </div>
+                                    <span data-bind="user.name" class="hidden sm:block">John Doe</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            <!-- @END_COMPONENT: Navbar -->
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <!-- Dashboard Header -->
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-foreground">Dashboard</h2>
+                    <p class="text-muted-foreground mt-2">Overview of your savings groups and financial activity</p>
+                </div>
+
+                <!-- Balance Overview Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <!-- @MAP: balanceCards.map(card => ( -->
+                    <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Total Balance</p>
+                                <p class="text-3xl font-bold text-foreground" data-bind="totalBalance">₹24,500</p>
+                            </div>
+                            <div class="bg-secondary/10 text-secondary p-3 rounded-full">
+                                <i class="fas fa-wallet"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-sm">
+                            <span class="text-secondary">+12.5%</span>
+                            <span class="text-muted-foreground ml-2">from last month</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Monthly Savings</p>
+                                <p class="text-3xl font-bold text-foreground" data-bind="monthlySavings">₹3,200</p>
+                            </div>
+                            <div class="bg-primary/10 text-primary p-3 rounded-full">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-sm">
+                            <span class="text-secondary">+8.2%</span>
+                            <span class="text-muted-foreground ml-2">this month</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Active Groups</p>
+                                <p class="text-3xl font-bold text-foreground" data-bind="activeGroups">4</p>
+                            </div>
+                            <div class="bg-accent/10 text-accent-foreground p-3 rounded-full">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-sm">
+                            <span class="text-muted-foreground">2 new this month</span>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Your Groups Section -->
+                    <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-semibold text-foreground">Your Groups</h3>
+                            <button class="text-primary hover:text-primary/80 text-sm font-medium">
+                                View All <i class="fas fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+
+                        <div class="space-y-4">
+                            <!-- @MAP: userGroups.map(group => ( -->
+                            <!-- @COMPONENT: GroupCard [Individual group display card] -->
+                            <div class="flex items-center justify-between p-4 bg-muted/50 rounded-lg hover:bg-muted/70 transition-colors cursor-pointer">
+                                <div class="flex items-center space-x-4">
+                                    <div class="bg-primary text-primary-foreground w-12 h-12 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-foreground" data-bind="group.name">Family Savings</h4>
+                                        <p class="text-sm text-muted-foreground" data-bind="group.memberCount">5 members</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-semibold text-foreground" data-bind="group.balance">₹12,000</p>
+                                    <p class="text-sm text-muted-foreground">Your contribution</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between p-4 bg-muted/50 rounded-lg hover:bg-muted/70 transition-colors cursor-pointer">
+                                <div class="flex items-center space-x-4">
+                                    <div class="bg-secondary text-secondary-foreground w-12 h-12 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-building"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-foreground">Office Team Fund</h4>
+                                        <p class="text-sm text-muted-foreground">12 members</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-semibold text-foreground">₹8,500</p>
+                                    <p class="text-sm text-muted-foreground">Your contribution</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between p-4 bg-muted/50 rounded-lg hover:bg-muted/70 transition-colors cursor-pointer">
+                                <div class="flex items-center space-x-4">
+                                    <div class="bg-accent text-accent-foreground w-12 h-12 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-graduation-cap"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-foreground">College Friends</h4>
+                                        <p class="text-sm text-muted-foreground">8 members</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-semibold text-foreground">₹4,000</p>
+                                    <p class="text-sm text-muted-foreground">Your contribution</p>
+                                </div>
+                            </div>
+                            <!-- @END_COMPONENT: GroupCard -->
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-xl font-semibold text-foreground">Recent Transactions</h3>
+                            <button class="text-primary hover:text-primary/80 text-sm font-medium">
+                                View All <i class="fas fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+
+                        <div class="space-y-4">
+                            <!-- @MAP: recentTransactions.map(transaction => ( -->
+                            <div class="flex items-center justify-between py-3 border-b border-border last:border-b-0">
+                                <div class="flex items-center space-x-3">
+                                    <div class="bg-secondary/10 text-secondary w-10 h-10 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-plus text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-foreground" data-bind="transaction.description">Monthly contribution</p>
+                                        <p class="text-sm text-muted-foreground" data-bind="transaction.group">Family Savings</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-semibold text-secondary" data-bind="transaction.amount">+₹2,000</p>
+                                    <p class="text-sm text-muted-foreground" data-bind="transaction.date">2 days ago</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between py-3 border-b border-border last:border-b-0">
+                                <div class="flex items-center space-x-3">
+                                    <div class="bg-destructive/10 text-destructive w-10 h-10 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-minus text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-foreground">Emergency withdrawal</p>
+                                        <p class="text-sm text-muted-foreground">Office Team Fund</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-semibold text-destructive">-₹500</p>
+                                    <p class="text-sm text-muted-foreground">5 days ago</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between py-3 border-b border-border last:border-b-0">
+                                <div class="flex items-center space-x-3">
+                                    <div class="bg-secondary/10 text-secondary w-10 h-10 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-plus text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-foreground">Birthday fund</p>
+                                        <p class="text-sm text-muted-foreground">College Friends</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-semibold text-secondary">+₹1,200</p>
+                                    <p class="text-sm text-muted-foreground">1 week ago</p>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Group Detail Page -->
+        <div id="group-page" class="hidden min-h-screen bg-background">
+            <!-- @COMPONENT: Navbar [Reused navigation component] -->
+            <nav class="bg-card border-b border-border">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex justify-between items-center h-16">
+                        <div class="flex items-center">
+                            <button class="text-muted-foreground hover:text-foreground mr-4">
+                                <i class="fas fa-arrow-left"></i>
+                            </button>
+                            <div class="bg-primary text-primary-foreground p-2 rounded-lg mr-3">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div>
+                                <h1 class="text-xl font-bold text-foreground">Family Savings</h1>
+                                <p class="text-sm text-muted-foreground">5 members</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4">
+                            <button class="bg-secondary text-secondary-foreground px-4 py-2 rounded-md font-medium hover:bg-secondary/90">
+                                <i class="fas fa-plus mr-2"></i>Add Transaction
+                            </button>
+                            <button class="text-muted-foreground hover:text-foreground">
+                                <i class="fas fa-cog"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            <!-- @END_COMPONENT: Navbar -->
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <!-- Group Overview -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+                        <h3 class="text-sm font-medium text-muted-foreground mb-2">Total Pool</h3>
+                        <p class="text-3xl font-bold text-foreground">₹45,000</p>
+                        <p class="text-sm text-secondary mt-1">+₹5,000 this month</p>
+                    </div>
+                    <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+                        <h3 class="text-sm font-medium text-muted-foreground mb-2">Your Contribution</h3>
+                        <p class="text-3xl font-bold text-foreground">₹12,000</p>
+                        <p class="text-sm text-muted-foreground mt-1">26.7% of total</p>
+                    </div>
+                    <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+                        <h3 class="text-sm font-medium text-muted-foreground mb-2">Next Goal</h3>
+                        <p class="text-3xl font-bold text-foreground">₹60,000</p>
+                        <div class="mt-2">
+                            <div class="bg-muted rounded-full h-2">
+                                <div class="bg-primary h-2 rounded-full" style="width: 75%"></div>
+                            </div>
+                            <p class="text-sm text-muted-foreground mt-1">75% complete</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Transactions List -->
+                    <div class="lg:col-span-2">
+                        <div class="bg-card border border-border rounded-lg shadow-sm">
+                            <div class="p-6 border-b border-border">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-xl font-semibold text-foreground">Transactions</h3>
+                                    <div class="flex space-x-2">
+                                        <select class="bg-background border border-input rounded-md px-3 py-1 text-sm">
+                                            <option>All Types</option>
+                                            <option>Credit</option>
+                                            <option>Debit</option>
+                                        </select>
+                                        <select class="bg-background border border-input rounded-md px-3 py-1 text-sm">
+                                            <option>Last 30 days</option>
+                                            <option>Last 7 days</option>
+                                            <option>All time</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="p-6">
+                                <div class="space-y-4">
+                                    <!-- @MAP: groupTransactions.map(transaction => ( -->
+                                    <div class="flex items-center justify-between py-4 border-b border-border last:border-b-0">
+                                        <div class="flex items-center space-x-4">
+                                            <div class="bg-secondary/10 text-secondary w-10 h-10 rounded-full flex items-center justify-center">
+                                                <i class="fas fa-plus text-sm"></i>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-foreground">Monthly savings contribution</p>
+                                                <p class="text-sm text-muted-foreground">Added by John Doe • Dec 15, 2023</p>
+                                            </div>
+                                        </div>
+                                        <p class="font-semibold text-secondary text-lg">+₹2,000</p>
+                                    </div>
+
+                                    <div class="flex items-center justify-between py-4 border-b border-border last:border-b-0">
+                                        <div class="flex items-center space-x-4">
+                                            <div class="bg-secondary/10 text-secondary w-10 h-10 rounded-full flex items-center justify-center">
+                                                <i class="fas fa-plus text-sm"></i>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-foreground">Festival bonus</p>
+                                                <p class="text-sm text-muted-foreground">Added by Sarah Smith • Dec 12, 2023</p>
+                                            </div>
+                                        </div>
+                                        <p class="font-semibold text-secondary text-lg">+₹1,500</p>
+                                    </div>
+
+                                    <div class="flex items-center justify-between py-4 border-b border-border last:border-b-0">
+                                        <div class="flex items-center space-x-4">
+                                            <div class="bg-destructive/10 text-destructive w-10 h-10 rounded-full flex items-center justify-center">
+                                                <i class="fas fa-minus text-sm"></i>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-foreground">Medical emergency withdrawal</p>
+                                                <p class="text-sm text-muted-foreground">Withdrawn by Mike Johnson • Dec 10, 2023</p>
+                                            </div>
+                                        </div>
+                                        <p class="font-semibold text-destructive text-lg">-₹3,000</p>
+                                    </div>
+
+                                    <div class="flex items-center justify-between py-4 border-b border-border last:border-b-0">
+                                        <div class="flex items-center space-x-4">
+                                            <div class="bg-secondary/10 text-secondary w-10 h-10 rounded-full flex items-center justify-center">
+                                                <i class="fas fa-plus text-sm"></i>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-foreground">Weekly contribution</p>
+                                                <p class="text-sm text-muted-foreground">Added by Lisa Chen • Dec 8, 2023</p>
+                                            </div>
+                                        </div>
+                                        <p class="font-semibold text-secondary text-lg">+₹800</p>
+                                    </div>
+                                    <!-- @END_MAP )) -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sidebar -->
+                    <div class="space-y-6">
+                        <!-- Add Transaction Form -->
+                        <!-- @COMPONENT: TransactionForm [Form for adding new transactions] -->
+                        <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+                            <h3 class="text-lg font-semibold text-foreground mb-4">Add Transaction</h3>
+                            <form class="space-y-4" data-event="submit:handleAddTransaction">
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Type</label>
+                                    <select data-bind="transaction.type" class="w-full px-3 py-2 border border-input rounded-md bg-background text-foreground focus:ring-2 focus:ring-ring focus:border-transparent">
+                                        <option value="credit">Credit (Add Money)</option>
+                                        <option value="debit">Debit (Withdraw Money)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Amount</label>
+                                    <input type="number" data-bind="transaction.amount" placeholder="₹1,000" 
+                                           class="w-full px-3 py-2 border border-input rounded-md bg-background text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:border-transparent">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Description</label>
+                                    <textarea data-bind="transaction.description" rows="3" placeholder="Monthly savings contribution..." 
+                                              class="w-full px-3 py-2 border border-input rounded-md bg-background text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:border-transparent"></textarea>
+                                </div>
+                                <button type="submit" data-implementation="Should validate and create transaction"
+                                        class="w-full bg-primary text-primary-foreground py-2 px-4 rounded-md font-medium hover:bg-primary/90 focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-colors">
+                                    Add Transaction
+                                </button>
+                            </form>
+                        </div>
+                        <!-- @END_COMPONENT: TransactionForm -->
+
+                        <!-- Group Members -->
+                        <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+                            <h3 class="text-lg font-semibold text-foreground mb-4">Members</h3>
+                            <div class="space-y-3">
+                                <!-- @MAP: groupMembers.map(member => ( -->
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-medium">
+                                            J
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-foreground text-sm">John Doe</p>
+                                            <p class="text-xs text-muted-foreground">Admin</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm font-medium text-foreground">₹12,000</p>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-8 h-8 bg-secondary text-secondary-foreground rounded-full flex items-center justify-center text-sm font-medium">
+                                            S
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-foreground text-sm">Sarah Smith</p>
+                                            <p class="text-xs text-muted-foreground">Member</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm font-medium text-foreground">₹10,500</p>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-8 h-8 bg-accent text-accent-foreground rounded-full flex items-center justify-center text-sm font-medium">
+                                            M
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-foreground text-sm">Mike Johnson</p>
+                                            <p class="text-xs text-muted-foreground">Member</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm font-medium text-foreground">₹8,200</p>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-8 h-8 bg-muted text-foreground rounded-full flex items-center justify-center text-sm font-medium">
+                                            L
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-foreground text-sm">Lisa Chen</p>
+                                            <p class="text-xs text-muted-foreground">Member</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm font-medium text-foreground">₹7,800</p>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-8 h-8 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center text-sm font-medium">
+                                            R
+                                        </div>
+                                        <div>
+                                            <p class="font-medium text-foreground text-sm">Robert Kumar</p>
+                                            <p class="text-xs text-muted-foreground">Member</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-sm font-medium text-foreground">₹6,500</p>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                            
+                            <button class="w-full mt-4 border border-border text-foreground py-2 px-4 rounded-md font-medium hover:bg-muted/50 transition-colors">
+                                <i class="fas fa-user-plus mr-2"></i>Invite Member
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Page -->
+        <div id="reports-page" class="hidden min-h-screen bg-background">
+            <!-- @COMPONENT: Navbar [Reused navigation component] -->
+            <nav class="bg-card border-b border-border">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex justify-between items-center h-16">
+                        <div class="flex items-center">
+                            <div class="bg-primary text-primary-foreground p-2 rounded-lg mr-3">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <h1 class="text-xl font-bold text-foreground">Reports & Analytics</h1>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4">
+                            <select class="bg-background border border-input rounded-md px-3 py-2 text-sm">
+                                <option>Last 12 months</option>
+                                <option>Last 6 months</option>
+                                <option>Last 3 months</option>
+                                <option>All time</option>
+                            </select>
+                            <button class="bg-primary text-primary-foreground px-4 py-2 rounded-md font-medium hover:bg-primary/90">
+                                <i class="fas fa-download mr-2"></i>Export
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            <!-- @END_COMPONENT: Navbar -->
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Total Saved</p>
+                                <p class="text-2xl font-bold text-foreground">₹1,24,500</p>
+                            </div>
+                            <div class="bg-secondary/10 text-secondary p-3 rounded-full">
+                                <i class="fas fa-piggy-bank"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Groups Joined</p>
+                                <p class="text-2xl font-bold text-foreground">12</p>
+                            </div>
+                            <div class="bg-primary/10 text-primary p-3 rounded-full">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Avg. Monthly</p>
+                                <p class="text-2xl font-bold text-foreground">₹8,200</p>
+                            </div>
+                            <div class="bg-accent/10 text-accent-foreground p-3 rounded-full">
+                                <i class="fas fa-calendar"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">This Month</p>
+                                <p class="text-2xl font-bold text-foreground">₹9,400</p>
+                            </div>
+                            <div class="bg-secondary/10 text-secondary p-3 rounded-full">
+                                <i class="fas fa-trending-up"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <!-- Savings Trend Chart -->
+                    <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+                        <h3 class="text-xl font-semibold text-foreground mb-6">Savings Trend</h3>
+                        <!-- @FUNCTIONALITY: This chart should implement savings trend using Recharts library -->
+                        <div class="h-80 bg-muted/30 rounded-lg flex items-center justify-center">
+                            <div class="text-center">
+                                <i class="fas fa-chart-line text-4xl text-muted-foreground mb-4"></i>
+                                <p class="text-muted-foreground">Line chart showing monthly savings trend</p>
+                                <p class="text-sm text-muted-foreground mt-2">Integration: Use Recharts LineChart component</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Group Distribution -->
+                    <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+                        <h3 class="text-xl font-semibold text-foreground mb-6">Group Distribution</h3>
+                        <!-- @FUNCTIONALITY: This chart should implement group distribution using Recharts PieChart -->
+                        <div class="h-80 bg-muted/30 rounded-lg flex items-center justify-center">
+                            <div class="text-center">
+                                <i class="fas fa-chart-pie text-4xl text-muted-foreground mb-4"></i>
+                                <p class="text-muted-foreground">Pie chart showing savings by group</p>
+                                <p class="text-sm text-muted-foreground mt-2">Integration: Use Recharts PieChart component</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transaction Categories -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2">
+                        <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+                            <h3 class="text-xl font-semibold text-foreground mb-6">Monthly Comparison</h3>
+                            <!-- @FUNCTIONALITY: This chart should implement monthly comparison using Recharts BarChart -->
+                            <div class="h-96 bg-muted/30 rounded-lg flex items-center justify-center">
+                                <div class="text-center">
+                                    <i class="fas fa-chart-bar text-4xl text-muted-foreground mb-4"></i>
+                                    <p class="text-muted-foreground">Bar chart comparing monthly performance</p>
+                                    <p class="text-sm text-muted-foreground mt-2">Integration: Use Recharts BarChart component</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <!-- Top Performing Groups -->
+                        <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+                            <h3 class="text-lg font-semibold text-foreground mb-4">Top Groups</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-3 h-3 bg-primary rounded-full"></div>
+                                        <span class="text-sm font-medium text-foreground">Family Savings</span>
+                                    </div>
+                                    <span class="text-sm font-semibold text-foreground">₹45,000</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-3 h-3 bg-secondary rounded-full"></div>
+                                        <span class="text-sm font-medium text-foreground">Office Fund</span>
+                                    </div>
+                                    <span class="text-sm font-semibold text-foreground">₹32,000</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-3 h-3 bg-accent rounded-full"></div>
+                                        <span class="text-sm font-medium text-foreground">College Friends</span>
+                                    </div>
+                                    <span class="text-sm font-semibold text-foreground">₹18,500</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activity -->
+                        <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+                            <h3 class="text-lg font-semibold text-foreground mb-4">Recent Activity</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center space-x-3">
+                                    <div class="bg-secondary/10 text-secondary w-8 h-8 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-plus text-xs"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-foreground">Added ₹2,000</p>
+                                        <p class="text-xs text-muted-foreground">2 hours ago</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <div class="bg-primary/10 text-primary w-8 h-8 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-users text-xs"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-foreground">Joined new group</p>
+                                        <p class="text-xs text-muted-foreground">1 day ago</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <div class="bg-accent/10 text-accent-foreground w-8 h-8 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-star text-xs"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-foreground">Reached goal</p>
+                                        <p class="text-xs text-muted-foreground">3 days ago</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- @COMPONENT: Footer [Application footer] -->
+        <footer class="bg-card border-t border-border mt-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                    <div class="col-span-1 md:col-span-2">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-primary text-primary-foreground p-2 rounded-lg mr-3">
+                                <i class="fas fa-piggy-bank"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-foreground">E-Bachatgat</h3>
+                        </div>
+                        <p class="text-muted-foreground mb-4">Building financial futures through community-based savings and collaborative money management.</p>
+                        <div class="flex space-x-4">
+                            <a href="#" class="text-muted-foreground hover:text-primary">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="#" class="text-muted-foreground hover:text-primary">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="#" class="text-muted-foreground hover:text-primary">
+                                <i class="fab fa-linkedin-in"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-semibold text-foreground mb-4">Platform</h4>
+                        <ul class="space-y-2">
+                            <li><a href="#" class="text-muted-foreground hover:text-primary">How it works</a></li>
+                            <li><a href="#" class="text-muted-foreground hover:text-primary">Features</a></li>
+                            <li><a href="#" class="text-muted-foreground hover:text-primary">Security</a></li>
+                            <li><a href="#" class="text-muted-foreground hover:text-primary">Pricing</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-semibold text-foreground mb-4">Support</h4>
+                        <ul class="space-y-2">
+                            <li><a href="#" class="text-muted-foreground hover:text-primary">Help Center</a></li>
+                            <li><a href="#" class="text-muted-foreground hover:text-primary">Contact Us</a></li>
+                            <li><a href="#" class="text-muted-foreground hover:text-primary">Privacy Policy</a></li>
+                            <li><a href="#" class="text-muted-foreground hover:text-primary">Terms of Service</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="border-t border-border mt-8 pt-8 text-center">
+                    <p class="text-muted-foreground">&copy; 2023 E-Bachatgat. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+        <!-- @END_COMPONENT: Footer -->
+    </div>
+    <!-- @END_COMPONENT: App -->
+
+    <script>
+        (function() {
+            // Simple page navigation simulation
+            const pages = {
+                'auth': document.getElementById('auth-page'),
+                'dashboard': document.getElementById('dashboard-page'),
+                'group': document.getElementById('group-page'),
+                'reports': document.getElementById('reports-page')
+            };
+
+            function showPage(pageId) {
+                Object.values(pages).forEach(page => page.classList.add('hidden'));
+                if (pages[pageId]) {
+                    pages[pageId].classList.remove('hidden');
+                }
+            }
+
+            // Demo navigation - start with dashboard
+            setTimeout(() => {
+                showPage('dashboard');
+            }, 1000);
+
+            // TODO: Implement React Router for proper navigation
+            // TODO: Implement JWT-based authentication
+            // TODO: Implement API integration with Axios
+            // TODO: Implement form validation and error handling
+            // TODO: Implement Recharts integration for reports
+            // TODO: Implement real-time updates for transactions
+            // TODO: Implement group management functionality
+            // TODO: Implement user profile management
+            // TODO: Implement notification system
+            // TODO: Implement mobile responsive navigation
+        })();
+    </script>
+</body>
+</html>

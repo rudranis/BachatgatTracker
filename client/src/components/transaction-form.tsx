@@ -18,6 +18,17 @@ const transactionFormSchema = insertTransactionSchema.extend({
   amount: z.string().min(1, "Amount is required").transform(val => val.toString()),
 });
 
+const categories = [
+  { value: "food", label: "Food & Dining" },
+  { value: "transportation", label: "Transportation" },
+  { value: "utilities", label: "Utilities" },
+  { value: "entertainment", label: "Entertainment" },
+  { value: "healthcare", label: "Healthcare" },
+  { value: "shopping", label: "Shopping" },
+  { value: "education", label: "Education" },
+  { value: "other", label: "Other" },
+] as const;
+
 type TransactionFormData = z.infer<typeof transactionFormSchema>;
 
 interface TransactionFormProps {
@@ -32,6 +43,7 @@ export function TransactionForm({ groupId }: TransactionFormProps) {
     resolver: zodResolver(transactionFormSchema),
     defaultValues: {
       type: "credit",
+      category: "other",
       amount: "",
       description: "",
       groupId,
@@ -50,6 +62,7 @@ export function TransactionForm({ groupId }: TransactionFormProps) {
       });
       form.reset({
         type: "credit",
+        category: "other",
         amount: "",
         description: "",
         groupId,
@@ -100,6 +113,30 @@ export function TransactionForm({ groupId }: TransactionFormProps) {
             {form.formState.errors.type && (
               <p className="text-sm text-destructive mt-1">
                 {form.formState.errors.type.message}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <Label htmlFor="transaction-category">Category</Label>
+            <Select
+              value={form.watch("category")}
+              onValueChange={(value) => form.setValue("category", value as any)}
+            >
+              <SelectTrigger id="transaction-category" data-testid="select-transaction-category">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {categories.map((category) => (
+                  <SelectItem key={category.value} value={category.value}>
+                    {category.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {form.formState.errors.category && (
+              <p className="text-sm text-destructive mt-1">
+                {form.formState.errors.category.message}
               </p>
             )}
           </div>

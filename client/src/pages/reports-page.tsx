@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
+import { ExpenseAnalytics } from "@/components/expense-analytics";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
@@ -444,6 +445,13 @@ export default function ReportsPage() {
           </div>
         </div>
       </main>
+
+      {/* Advanced Analytics Section */}
+      {transactions && transactions.length > 0 && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <ExpenseAnalytics transactions={transactions} title="Detailed Expense Analysis" />
+        </div>
+      )}
 
       <Footer />
     </div>

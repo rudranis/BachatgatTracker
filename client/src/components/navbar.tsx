@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { PiggyBank, Plus, Menu, User, LogOut, BarChart3 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { GroupCreationDialog } from "@/components/group-creation-dialog";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
@@ -57,10 +58,12 @@ export function Navbar() {
           </div>
 
           <div className="flex items-center space-x-4">
-            <Button className="hidden sm:flex" data-testid="button-new-group">
-              <Plus className="mr-2 h-4 w-4" />
-              New Group
-            </Button>
+            <GroupCreationDialog>
+              <Button className="hidden sm:flex" data-testid="button-new-group">
+                <Plus className="mr-2 h-4 w-4" />
+                New Group
+              </Button>
+            </GroupCreationDialog>
             
             {/* Mobile menu button */}
             <Button

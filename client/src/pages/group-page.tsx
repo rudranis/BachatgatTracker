@@ -4,6 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { TransactionForm } from "@/components/transaction-form";
+import { GroupInvitationDialog } from "@/components/group-invitation-dialog";
+import { ExpenseAnalytics } from "@/components/expense-analytics";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { ArrowLeft, Settings, UserPlus, Plus } from "lucide-react";
@@ -129,6 +131,12 @@ export default function GroupPage() {
             </div>
             
             <div className="flex items-center space-x-4">
+              <GroupInvitationDialog groupId={groupId}>
+                <Button variant="outline" size="sm" data-testid="button-invite-member-header">
+                  <UserPlus className="mr-2 h-4 w-4" />
+                  Invite Member
+                </Button>
+              </GroupInvitationDialog>
               <Button data-testid="button-add-transaction">
                 <Plus className="mr-2 h-4 w-4" />
                 Add Transaction
@@ -311,20 +319,32 @@ export default function GroupPage() {
                     ))}
                   </div>
                   
-                  <Button 
-                    className="w-full mt-4" 
-                    variant="outline"
-                    data-testid="button-invite-member"
-                  >
-                    <UserPlus className="mr-2 h-4 w-4" />
-                    Invite Member
-                  </Button>
+                  <GroupInvitationDialog groupId={groupId}>
+                    <Button 
+                      className="w-full mt-4" 
+                      variant="outline"
+                      data-testid="button-invite-member"
+                    >
+                      <UserPlus className="mr-2 h-4 w-4" />
+                      Invite Member
+                    </Button>
+                  </GroupInvitationDialog>
                 </CardContent>
               </Card>
             </div>
           </div>
         </div>
       </main>
+
+      {/* Group Analytics Section */}
+      {filteredTransactions && filteredTransactions.length > 0 && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <ExpenseAnalytics 
+            transactions={filteredTransactions} 
+            title={`${group?.name} - Expense Analytics`} 
+          />
+        </div>
+      )}
 
       <Footer />
     </div>

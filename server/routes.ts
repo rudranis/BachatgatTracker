@@ -173,6 +173,35 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Group invitation route
+  app.post("/api/groups/:id/invite", async (req, res, next) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+
+      const group = await storage.getGroupById(req.params.id);
+      if (!group) {
+        return res.status(404).json({ message: "Group not found" });
+      }
+
+      // Check if user is admin of the group
+      if (group.adminId !== req.user!.id) {
+        return res.status(403).json({ message: "Only group admin can invite members" });
+      }
+
+      // For now, just return success - in a real app, you'd send an email
+      res.json({ message: "Invitation sent successfully", email });
+    } catch (error) {
+      next(error);
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

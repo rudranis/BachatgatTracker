@@ -31,6 +31,7 @@ export const transactions = pgTable("transactions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
   type: text("type", { enum: ["credit", "debit"] }).notNull(),
+  category: text("category", { enum: ["food", "transportation", "utilities", "entertainment", "healthcare", "shopping", "education", "other"] }).default("other").notNull(),
   description: text("description").notNull(),
   date: timestamp("date").defaultNow().notNull(),
   groupId: varchar("group_id").references(() => groups.id, { onDelete: "cascade" }).notNull(),
@@ -90,6 +91,7 @@ export const insertGroupSchema = createInsertSchema(groups).pick({
 export const insertTransactionSchema = createInsertSchema(transactions).pick({
   amount: true,
   type: true,
+  category: true,
   description: true,
   groupId: true,
 });
